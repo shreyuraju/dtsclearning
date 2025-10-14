@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, createContext, useContext } from "react";
+
+const ToDoContext = createContext();
+
+export const useToDo = () => {
+  return useContext(ToDoContext);
+};
 
 let nextId = 0;
 
-export default function ToDo() {
-  // const [countPending, setCountPending] = useState(0);
-  // const [countOngoing, setCountOngoing] = useState(0);
-  // const [countCompleted, setCountCompleted] = useState(0);
-
+export const ToDoProvider = ({ children }) => {
   const [input, setInput] = useState("");
   const [toDoList, setToDoList] = useState([]);
 
@@ -23,21 +25,13 @@ export default function ToDo() {
     }
   };
 
-  // useEffect(() => {
-  const pending = toDoList.filter(
-    (task) => task.taskStatus === "pending"
-  ).length;
-
-  const ongoing = toDoList.filter(
-    (task) => task.taskStatus === "ongoing"
-  ).length;
-  const completed = toDoList.filter(
-    (task) => task.taskStatus === "completed"
-  ).length;
-  // setCountPending(pending);
-  // setCountOngoing(ongoing);
-  // setCountCompleted(completed);
-  // }, [toDoList]);
+  const taskCounts = toDoList.reduce(
+    (counts, task) => {
+      counts[task.taskStatus]++;
+      return counts;
+    },
+    { pending: 0, ongoing: 0, completed: 0 }
+  );
 
   const updateTask = (id, newStatus) => {
     setToDoList((prevlist) =>
@@ -46,41 +40,24 @@ export default function ToDo() {
       )
     );
   };
+
   const deleteTask = (id) => {
     setToDoList((prevList) => prevList.filter((task) => task.id !== id));
   };
+
   return (
-    <>
-      <div>
-        <h1>ToDo List : {toDoList.length}</h1> <span>Pending : {pending}</span>{" "}
-        <span> | onGoing : {ongoing}</span> |{" "}
-        <span>Completed : {completed}</span> <br />
-        <br />
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Enter here"
-          required
-        />
-        <button onClick={add}>Add</button>
-        <ol>
-          {toDoList.map((item) => (
-            <li key={item.id}>
-              {item.task} - <strong>{item.taskStatus}</strong>{" "}
-              <select
-                value={item.taskStatus}
-                onChange={(e) => updateTask(item.id, e.target.value)}
-              >
-                <option value="pending">Pending</option>
-                <option value="ongoing">On Going</option>
-                <option value="completed">Completed</option>
-              </select>
-              <button onClick={() => deleteTask(item.id)}>Delete</button>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </>
+    <ToDoContext.Provider
+      value={{
+        input,
+        setInput,
+        toDoList,
+        add,
+        updateTask,
+        deleteTask,
+        taskCounts,
+      }}
+    >
+      {children}
+    </ToDoContext.Provider>
   );
-}
+};

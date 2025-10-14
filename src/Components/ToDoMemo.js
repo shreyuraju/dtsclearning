@@ -1,12 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 
 let nextId = 0;
 
 export default function ToDo() {
-  // const [countPending, setCountPending] = useState(0);
-  // const [countOngoing, setCountOngoing] = useState(0);
-  // const [countCompleted, setCountCompleted] = useState(0);
-
   const [input, setInput] = useState("");
   const [toDoList, setToDoList] = useState([]);
 
@@ -23,21 +19,18 @@ export default function ToDo() {
     }
   };
 
-  // useEffect(() => {
-  const pending = toDoList.filter(
-    (task) => task.taskStatus === "pending"
-  ).length;
+  const pending = useMemo(() => {
+    return toDoList.filter((task) => task.taskStatus === "pending").length;
+  }, [toDoList]);
 
-  const ongoing = toDoList.filter(
-    (task) => task.taskStatus === "ongoing"
-  ).length;
-  const completed = toDoList.filter(
-    (task) => task.taskStatus === "completed"
-  ).length;
-  // setCountPending(pending);
-  // setCountOngoing(ongoing);
-  // setCountCompleted(completed);
-  // }, [toDoList]);
+  const { ongoing, completed } = useMemo(() => {
+    let counts = { ongoing: 0, completed: 0 };
+
+    for (let task of toDoList) {
+      counts[task.taskStatus]++;
+    }
+    return counts;
+  }, [toDoList]);
 
   const updateTask = (id, newStatus) => {
     setToDoList((prevlist) =>
