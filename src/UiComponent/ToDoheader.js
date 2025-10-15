@@ -1,7 +1,6 @@
 import React from "react";
 import { useMemo } from "react";
 export default function ToDoHeader({ toDoList, counts }) {
-  // const { pending, ongoing, completed } = useMemo(counts, [toDoList]);
   const { pending, ongoing, completed } = useMemo(() => {
     return toDoList.reduce(
       (acc, task) => {
