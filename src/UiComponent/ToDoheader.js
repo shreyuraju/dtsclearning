@@ -1,10 +1,17 @@
 import React from "react";
-import useToDoStore from "../zuStand/ToDOZuStandStore";
 import { useMemo } from "react";
-export default function ToDoHeader() {
-  const toDoList = useToDoStore((state) => state.toDoList);
-  const counts = useToDoStore((state) => state.taskCounts);
-  const { pending, ongoing, completed } = useMemo(counts, [toDoList]);
+export default function ToDoHeader({ toDoList, counts }) {
+  // const { pending, ongoing, completed } = useMemo(counts, [toDoList]);
+  const { pending, ongoing, completed } = useMemo(() => {
+    return toDoList.reduce(
+      (acc, task) => {
+        acc[task.taskStatus]++;
+        return acc;
+      },
+      { pending: 0, ongoing: 0, completed: 0 }
+    );
+  }, [toDoList]);
+
   return (
     <div>
       <h1>ToDo List : {toDoList.length}</h1> <span>Pending : {pending}</span>{" "}

@@ -1,5 +1,9 @@
 import React, { useState, useMemo } from "react";
 
+import ToDoHeader from "../UiComponent/ToDoheader";
+import ToDoInput from "../UiComponent/ToDoInput";
+import ToDoList from "../UiComponent/ToDoList";
+
 let nextId = 0;
 
 export default function ToDo() {
@@ -19,16 +23,32 @@ export default function ToDo() {
     }
   };
 
-  const pending = useMemo(() => {
-    return toDoList.filter((task) => task.taskStatus === "pending").length;
-  }, [toDoList]);
+  // const pending = useMemo(() => {
+  //   return toDoList.filter((task) => task.taskStatus === "pending").length;
+  // }, [toDoList]);
 
-  const { ongoing, completed } = useMemo(() => {
-    let counts = { ongoing: 0, completed: 0 };
+  // const { ongoing, completed } = useMemo(() => {
+  //   let counts = { ongoing: 0, completed: 0 };
+
+  //   for (let task of toDoList) {
+  //     counts[task.taskStatus]++;
+  //   }
+  //   return counts;
+  // }, [toDoList]);
+
+  const taskCounts = useMemo(() => {
+    const counts = {
+      pending: 0,
+      ongoing: 0,
+      completed: 0,
+    };
 
     for (let task of toDoList) {
-      counts[task.taskStatus]++;
+      if (counts.hasOwnProperty(task.taskStatus)) {
+        counts[task.taskStatus]++;
+      }
     }
+
     return counts;
   }, [toDoList]);
 
@@ -44,36 +64,13 @@ export default function ToDo() {
   };
   return (
     <>
-      <div>
-        <h1>ToDo List : {toDoList.length}</h1> <span>Pending : {pending}</span>{" "}
-        <span> | onGoing : {ongoing}</span> |{" "}
-        <span>Completed : {completed}</span> <br />
-        <br />
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Enter here"
-          required
-        />
-        <button onClick={add}>Add</button>
-        <ol>
-          {toDoList.map((item) => (
-            <li key={item.id}>
-              {item.task} - <strong>{item.taskStatus}</strong>{" "}
-              <select
-                value={item.taskStatus}
-                onChange={(e) => updateTask(item.id, e.target.value)}
-              >
-                <option value="pending">Pending</option>
-                <option value="ongoing">On Going</option>
-                <option value="completed">Completed</option>
-              </select>
-              <button onClick={() => deleteTask(item.id)}>Delete</button>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <ToDoHeader toDoList={toDoList} counts={taskCounts} />
+      <ToDoInput input={input} setInput={setInput} addTask={add} />
+      <ToDoList
+        toDoList={toDoList}
+        updateTaskStatus={updateTask}
+        deleteTask={deleteTask}
+      />
     </>
   );
 }
