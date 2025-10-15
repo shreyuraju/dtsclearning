@@ -1,10 +1,6 @@
 import React from "react";
-import useToDoStore from "../zuStand/ToDOZuStandStore";
 
-export default function ToDoItem({ item }) {
-  const updateTaskStatus = useToDoStore((state) => state.updateTaskStatus);
-  const deleteTask = useToDoStore((state) => state.deleteTask);
-
+export default function ToDoItem({ item, deleteTask, updateTaskStatus }) {
   return (
     <li>
       {item.task} - <strong>{item.taskStatus}</strong>{" "}

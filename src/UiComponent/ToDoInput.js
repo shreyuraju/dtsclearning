@@ -1,11 +1,7 @@
 import React from "react";
 import useToDoStore from "../zuStand/ToDOZuStandStore";
 
-export default function ToDoInput() {
-  const input = useToDoStore((state) => state.input);
-  const setInput = useToDoStore((state) => state.setInput);
-  const addTask = useToDoStore((state) => state.addTask);
-
+export default function ToDoInput({ input, setInput, addTask }) {
   return (
     <div>
       <input

@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 
+import ToDoHeader from "../UiComponent/ToDoheader";
+import ToDoInput from "../UiComponent/ToDoInput";
+import ToDoList from "../UiComponent/ToDoList";
+
 let nextId = 0;
 
 export default function ToDo() {
@@ -30,6 +34,8 @@ export default function ToDo() {
     (task) => task.taskStatus === "completed"
   ).length;
 
+  const taskCounts = { pending, ongoing, completed };
+
   const updateTask = (id, newStatus) => {
     setToDoList((prevlist) =>
       prevlist.map((task) =>
@@ -42,36 +48,13 @@ export default function ToDo() {
   };
   return (
     <>
-      <div>
-        <h1>ToDo List : {toDoList.length}</h1> <span>Pending : {pending}</span>{" "}
-        <span> | onGoing : {ongoing}</span> |{" "}
-        <span>Completed : {completed}</span> <br />
-        <br />
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Enter here"
-          required
-        />
-        <button onClick={add}>Add</button>
-        <ol>
-          {toDoList.map((item) => (
-            <li key={item.id}>
-              {item.task} - <strong>{item.taskStatus}</strong>{" "}
-              <select
-                value={item.taskStatus}
-                onChange={(e) => updateTask(item.id, e.target.value)}
-              >
-                <option value="pending">Pending</option>
-                <option value="ongoing">On Going</option>
-                <option value="completed">Completed</option>
-              </select>
-              <button onClick={() => deleteTask(item.id)}>Delete</button>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <ToDoHeader toDoList={toDoList} counts={taskCounts} />
+      <ToDoInput input={input} setInput={setInput} addTask={add} />
+      <ToDoList
+        toDoList={toDoList}
+        updateTaskStatus={updateTask}
+        deleteTask={deleteTask}
+      />
     </>
   );
 }
